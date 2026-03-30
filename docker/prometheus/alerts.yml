@@ -1,0 +1,28 @@
+groups:
+  - name: hikaricp
+    rules:
+      - alert: HikariPoolSaturation
+        expr: hikaricp_connections_active / hikaricp_connections > 0.8
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "커넥션 풀 포화율 80% 초과"
+          description: "active={{ $value | humanize }}%, pool={{ $labels.pool }}"
+
+      - alert: HikariPoolPending
+        expr: hikaricp_connections_pending > 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "커넥션 대기 스레드 발생"
+          description: "pending={{ $value }}, pool={{ $labels.pool }}"
+
+      - alert: HikariConnectionTimeout
+        expr: rate(hikaricp_connections_timeout_total[1m]) > 0
+        labels:
+          severity: emergency
+        annotations:
+          summary: "커넥션 타임아웃 발생 (사용자 에러)"
+          description: "timeout rate={{ $value | humanize }}/s, pool={{ $labels.pool }}"

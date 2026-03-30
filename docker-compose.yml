@@ -1,0 +1,53 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pool-demo-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pool_demo
+    ports:
+      - "3307:3306"
+    command: >
+      --max-connections=100
+      --slow-query-log=ON
+      --long-query-time=2
+      --slow-query-log-file=/var/log/mysql/slow.log
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: pool-demo-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./docker/prometheus/alerts.yml:/etc/prometheus/alerts.yml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: pool-demo-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+
+  wiremock:
+    image: wiremock/wiremock:3.5.4
+    container_name: pool-demo-wiremock
+    ports:
+      - "8089:8080"
+    command: --global-response-templating --verbose
+    volumes:
+      - ./docker/wiremock:/home/wiremock
+
+volumes:
+  mysql-data:
+  grafana-data:
