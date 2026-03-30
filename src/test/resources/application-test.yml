@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    hikari:
+      pool-name: TestPool
+      maximum-pool-size: 10
+      minimum-idle: 10
+      connection-timeout: 3000
+      leak-detection-threshold: 2000
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: true
+    show-sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
